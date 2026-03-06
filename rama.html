@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iftar Date 🌙</title>
+<style>
+/* Body & background */
+body {
+  margin: 0;
+  font-family: Trebuchet MS, sans-serif;
+  height: 100vh;
+  background: radial-gradient(circle at top,#2f867e,#6ae3bf);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+  color: rgb(165, 234, 191);
+}
+
+/* Fireworks canvas behind everything */
+#fireworks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0; /* behind all content */
+}
+
+/* Container for text & buttons */
+#content {
+  position: relative;
+  z-index: 1; /* in front of canvas */
+  text-align: center;
+}
+
+/* Title */
+h1 {
+  font-size: 3rem;
+  margin-bottom: 30px;
+  text-shadow: 0 0 5px #dca3a3, 0 0 10px rgb(63, 54, 2), 0 0 15px rgb(40, 28, 2), 0 0 20px rgb(174, 86, 10);
+}
+
+/* Sticker message */
+#sticker {
+  margin-top: 20px;
+  font-size: 40px;
+  text-shadow: 0 0 5px #c28484, 0 0 10px rgb(123, 105, 5), 0 0 15px rgb(58, 50, 6), 0 0 20px rgb(180, 66, 34);
+}
+
+/* Buttons container */
+.buttons {
+  margin-top: 20px;
+  position: relative;
+  width: 400px;
+  height: 60px;
+}
+
+/* Button styles */
+button {
+  padding: 15px 40px;
+  font-size: 18px;
+  border: none;
+  border-radius: 40px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+/* YES button */
+#yes {
+  background: linear-gradient(45deg,#5d5f04,#ba9e6e);
+  color:#250107;
+  box-shadow: 0 0 20px rgb(61, 52, 3);
+}
+
+#yes:hover {
+  transform: scale(1.1);
+}
+
+/* NO button */
+#no {
+  background: linear-gradient(45deg,#067e44,#074b24);
+  color: rgb(47, 46, 34);
+  position: absolute;
+  left: 200px;
+  box-shadow: 0 0 15px rgba(129, 178, 89, 0.6);
+}
+</style>
+</head>
+<body>
+
+<!-- Fireworks Canvas -->
+<canvas id="fireworks"></canvas>
+
+<!-- All content above canvas -->
+<div id="content">
+  <h1>Would you like to take us on an Iftaar date?? 🌙✨</h1>
+  <div class="buttons">
+    <button id="yes">Yes I'd love to!🤭✨" </button>
+    <button id="no">Nah! I'm good😄</button>
+  </div>
+  <div id="sticker"></div>
+</div>
+
+<script>
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+/* Buttons */
+const yesBtn = document.getElementById("yes");
+const noBtn = document.getElementById("no");
+
+/* No button runs away */
+noBtn.addEventListener("mouseover", () => {
+  const x = Math.random() * 600;
+  const y = Math.random() * 70;
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+});
+
+/* YES button fireworks */
+yesBtn.addEventListener("click", () => {
+  document.getElementById("sticker").innerHTML = "🥳🎉 Yay! It's an Iftar date! 🌙";
+  for(let i=0; i<5; i++) createFirework();
+});
+
+/* Create fireworks */
+function createFirework(){
+  let x = Math.random() * canvas.width;
+  let y = Math.random() * canvas.height/2;
+  for(let i=0;i<100;i++){
+    let angle = Math.random() * 2 * Math.PI;
+    let speed = Math.random() * 6 + 2;
+    particles.push({
+      x: x,
+      y: y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: Math.random() * 80 + 50,
+      color: `hsl(${Math.random()*360}, 100%, 70%)`
+    });
+  }
+}
+
+/* Animate fireworks */
+function animate(){
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  for(let i=particles.length-1;i>=0;i--){
+    let p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.05; // gravity
+    p.life--;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,3,0,Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    if(p.life <= 0) particles.splice(i,1);
+  }
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+/* No clicked */
+noBtn.addEventListener("click", () => {
+  document.getElementById("sticker").innerHTML = "😢 Aww... maybe next time";
+});
+</script>
+
+</body>
+</html>
